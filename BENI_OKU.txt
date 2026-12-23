@@ -19,12 +19,13 @@ GOSTERIM HESAPLARI (giris ekraninda tiklayinca dolar)
   Eksper     eksper   / Eksper-2026
   Muhasebe   muhasebe / Muhasebe-2026
   Yonetici   yonetici / Yonetici-2026
-  Uretici    U-001 ... U-004 / Uretici-2026
+  Uretici    U-001 ... U-016 / Uretici-2026
 
 DIGER DOSYALAR
   TESTLERI_CALISTIR_Windows.bat      Butun testleri ve 77 hatali surum denemesini calistirir
                                      (ilk seferde pytest kurmak icin internet gerekir).
   VERITABANINI_SIFIRLA_Windows.bat   Kayitlari siler, ornek verilere doner.
+  ILK_YONETICIYI_OLUSTUR_Windows.bat Gercek kullanim (ornek verisiz) icin ilk yonetici hesabini acar.
   Belgeler\                          Spesifikasyon (Hafta 1-8) PDF ve Word, ekran goruntuleri.
   README.md                          Ayrintili teknik aciklama, kurallar ve API.
   fistik_sunucu\                     Programin kodu (Python, ek paket gerekmez).

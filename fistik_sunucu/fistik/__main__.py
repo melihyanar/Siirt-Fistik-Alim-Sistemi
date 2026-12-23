@@ -1,5 +1,6 @@
 """Sunucuyu başlatır: python -m fistik [--port 8000] [--db fistik.db] [--ornek-veri] [--test-modu]"""
 import argparse
+import getpass
 import sys
 import threading
 import webbrowser
@@ -13,6 +14,25 @@ from .uygulama.servis import AlimServisi
 from . import ornek_veri
 
 
+def ilk_yonetici_olustur(servis, girdi=input, gizli=getpass.getpass):
+    """Komut satırında sorar; döner: çıkış kodu."""
+    from .cekirdek.temel import KuralHatasi
+    print("İlk yönetici hesabı (sonraki personeli bu hesapla Personel ekranından eklersiniz).")
+    try:
+        ka = girdi("Kullanıcı adı (küçük harf, ör. yonetici): ").strip()
+        ad = girdi("Ad soyad: ").strip()
+        parola = gizli("Parola (en az 8 karakter, harf ve rakam): ")
+        if gizli("Parola (tekrar): ") != parola:
+            print("Parolalar aynı değil. Hesap oluşturulmadı.")
+            return 1
+        h = servis.ilk_yonetici(ka, ad, parola)
+    except (KuralHatasi, EOFError, KeyboardInterrupt) as e:
+        print(f"Hesap oluşturulmadı: {e}")
+        return 1
+    print(f"Yönetici hesabı açıldı: {h['kullanici_adi']}. Şimdi sunucuyu başlatıp bu hesapla girin.")
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description="Siirt Fıstığı Alım ve Üretici Ödeme Sistemi")
     p.add_argument("--host", default="127.0.0.1")
@@ -23,6 +43,8 @@ def main():
     p.add_argument("--tarayici", action="store_true", help="Sunucu açılınca tarayıcıda sayfayı aç.")
     p.add_argument("--test-modu", action="store_true",
                    help="Otomatik testler için: /test/sifirla ve ayarlanabilir saat. Gerçek kullanımda açmayın.")
+    p.add_argument("--ilk-yonetici", action="store_true",
+                   help="Kurulum: hiç yönetici yokken ilk yönetici hesabını oluşturur ve çıkar.")
     a = p.parse_args()
     for akis in (sys.stdout, sys.stderr):
         try:
@@ -42,13 +64,17 @@ def main():
     except EskiVeritabani as e:
         raise SystemExit(str(e))
     servis = AlimServisi(depo, saat, DosyaBankasi(None if a.test_modu else "odeme_talimatlari.csv"), guvenlik)
+    if a.ilk_yonetici:
+        raise SystemExit(ilk_yonetici_olustur(servis))
     if a.ornek_veri and ornek_veri.yukle(servis):
         print("Örnek veriler yüklendi.")
     if a.test_modu:
         ornek_veri.personel_tohumla(servis)
     personel_var = any(servis.depo.kullanici_getir(k) for k, *_ in ornek_veri.PERSONEL) or servis.depo.personel()
     if not personel_var:
-        print("Uyarı: hiç personel hesabı yok. Gösterim için --ornek-veri ile başlatın.")
+        print("Uyarı: hiç personel hesabı yok. Gerçek kullanım için önce ilk yöneticiyi oluşturun:\n"
+              f"  python -m fistik --ilk-yonetici --db {a.db}\n"
+              "Gösterim için --ornek-veri ile başlatın.")
 
     arayuz = Path(__file__).resolve().parent.parent / "arayuz" / "index.html"
     statik = arayuz.read_bytes() if arayuz.exists() else None

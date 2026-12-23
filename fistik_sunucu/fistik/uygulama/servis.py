@@ -340,6 +340,26 @@ class AlimServisi:
             self._kaydet(kim, f"Personel eklendi: {ka} · {ad} · {kimlik.ROLLER[rol]}", ka)
         return self._hesap(ka)
 
+    def ilk_yonetici(self, kullanici_adi, ad, parola):
+        """Kurulum: hiç etkin yönetici yokken komut satırından ilk yönetici hesabını açar.
+        Sonraki bütün personel, bu yöneticinin Personel ekranından eklenir."""
+        if self.depo.aktif_yonetici_sayisi() > 0:
+            raise KuralHatasi("Zaten etkin bir yönetici var; yeni personeli Personel ekranından ekleyin.")
+        ka = str(kullanici_adi or "").strip()
+        h = kimlik.kullanici_adi_hatasi(ka)
+        if h:
+            raise KuralHatasi(h)
+        ad = uretici.ad_temizle(ad)
+        if uretici.ad_hatasi(ad):
+            raise KuralHatasi(uretici.ad_hatasi(ad))
+        h = kimlik.parola_hatasi(parola)
+        if h:
+            raise KuralHatasi(h)
+        with self.depo.islem():
+            self.kullanici_olustur(ka, ad, "yonetici", parola)
+            self._kaydet(None, f"İlk kurulum: yönetici hesabı açıldı: {ka} · {ad}", ka)
+        return self._hesap(ka)
+
     def _son_yonetici_mi(self, k):
         return k["rol"] == "yonetici" and k.get("aktif", True) and self.depo.aktif_yonetici_sayisi() <= 1
 

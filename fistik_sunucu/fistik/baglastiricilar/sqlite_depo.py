@@ -117,6 +117,23 @@ def _oku(satir):
     return d
 
 
+class _Sonuc:
+    """Kilit altında tamamen okunmuş sorgu sonucu (sqlite3 imlecinin kullandığımız kısmı)."""
+    def __init__(self, imlec):
+        self._satirlar = imlec.fetchall()
+        self.lastrowid = imlec.lastrowid
+        self.rowcount = imlec.rowcount
+
+    def fetchone(self):
+        return self._satirlar[0] if self._satirlar else None
+
+    def fetchall(self):
+        return self._satirlar
+
+    def __iter__(self):
+        return iter(self._satirlar)
+
+
 class SqliteDepo(Depo):
     def __init__(self, yol=":memory:"):
         self.db = sqlite3.connect(yol, check_same_thread=False, isolation_level=None)
@@ -152,8 +169,10 @@ class SqliteDepo(Depo):
                 self.db.execute("COMMIT")
 
     def _q(self, sql, *p):
+        # Bağlantı bütün iş parçacıklarınca paylaşılır: sonuç satırları da kilit
+        # bırakılmadan okunur, yoksa araya giren başka bir sorgu imleci sıfırlar.
         with self._kilit:
-            return self.db.execute(sql, [_yaz(x) for x in p])
+            return _Sonuc(self.db.execute(sql, [_yaz(x) for x in p]))
 
     def sifirla(self):
         """Yalnızca test modunda çağrılır."""

@@ -22,7 +22,7 @@ echo.
 echo === 1. Birim testleri ve gercek sunucuya karsi kabul testleri ===
 %PY% hepsini_test_et.py
 echo.
-echo === 2. Hatali surum denemesi (36 bozuk surum, birkac dakika surer) ===
+echo === 2. Hatali surum denemesi (77 bozuk surum, birkac dakika surer) ===
 cd /d "%~dp0dogrulama_paketi"
 %PY% mutasyon.py
 echo.

@@ -134,3 +134,59 @@ def test_yetki_tablosu():
     for islem in ("kalite", "fiyat", "odeme_onay", "odeme_hazirla"):
         with pytest.raises(kimlik.YetkiHatasi):
             kimlik.yetki_kontrol(kantarci, islem)
+
+
+# --- Kurulum ve eşzamanlılık (bağdaştırıcılarla birlikte) ---------------------------
+def _servis(yol=":memory:"):
+    from fistik.baglastiricilar.saat_banka import DosyaBankasi, TestSaati
+    from fistik.baglastiricilar.sqlite_depo import SqliteDepo
+    from fistik.uygulama.servis import AlimServisi
+    return AlimServisi(SqliteDepo(yol), TestSaati(), DosyaBankasi(None), dict(GUVENLIK, pbkdf2_tur=1000))
+
+
+def test_ilk_yonetici_bir_kez_acilir_ve_kurallara_uyar():
+    s = _servis()
+    with pytest.raises(KuralHatasi):
+        s.ilk_yonetici("yonetici", "Elif Doğan", "kisa")
+    with pytest.raises(KuralHatasi):
+        s.ilk_yonetici("Yönetici!", "Elif Doğan", "Guclu-Parola-1")
+    h = s.ilk_yonetici("yonetici", "Elif Doğan", "Guclu-Parola-1")
+    assert h["rol"] == "yonetici"
+    assert s.giris("yonetici", "Guclu-Parola-1")["rol"] == "yonetici"
+    with pytest.raises(KuralHatasi):
+        s.ilk_yonetici("ikinci", "Başka Yönetici", "Guclu-Parola-2")
+
+
+def test_ilk_yonetici_komut_satirindan(capsys):
+    from fistik.__main__ import ilk_yonetici_olustur
+    s = _servis()
+    cevaplar = iter(["yonetici", "Elif Doğan"])
+    parolalar = iter(["Guclu-Parola-1", "Guclu-Parola-1"])
+    assert ilk_yonetici_olustur(s, lambda _: next(cevaplar), lambda _: next(parolalar)) == 0
+    farkli = iter(["Guclu-Parola-1", "Baska-Parola-2"])
+    assert ilk_yonetici_olustur(_servis(), lambda _: "yonetici", lambda _: next(farkli)) == 1
+
+
+def test_eszamanli_isteklerde_okuma_bos_donmez(tmp_path):
+    """Paylaşılan bağlantıda sonuç kilit içinde okunmazsa araya giren sorgu imleci
+    sıfırlar ve var olan kullanıcı 'yok' görünür (oturum düşerdi)."""
+    import threading
+    s = _servis(str(tmp_path / "t.db"))
+    s.ilk_yonetici("yonetici", "Elif Doğan", "Guclu-Parola-1")
+    hatalar = []
+
+    def oku():
+        for _ in range(300):
+            if not s.depo.kullanici_getir("yonetici"):
+                hatalar.append(1)
+
+    def yaz():
+        for i in range(300):
+            s.depo.denetim_ekle(datetime(2026, 10, 5), f"deneme {i}", None, "Sistem")
+
+    ipler = [threading.Thread(target=f) for f in (oku, oku, oku, yaz, yaz)]
+    for t in ipler:
+        t.start()
+    for t in ipler:
+        t.join()
+    assert not hatalar

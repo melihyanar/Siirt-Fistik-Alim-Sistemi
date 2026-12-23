@@ -334,6 +334,7 @@ class _OzelSunucu(ThreadingHTTPServer):
     """Kapıyı (port) başka bir programla paylaşmaz. Windows'ta SO_REUSEADDR, aynı kapıyı
     dinleyen ikinci bir programa izin verir; bu yüzden orada kapı yalnız bize ayrılır."""
     allow_reuse_address = os.name != "nt"
+    request_queue_size = 128  # aynı anda açılan çok sayıda sayfa bağlantısı geri çevrilmesin
 
     def server_bind(self):
         if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):

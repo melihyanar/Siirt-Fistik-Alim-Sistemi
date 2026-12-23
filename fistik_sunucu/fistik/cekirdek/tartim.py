@@ -21,7 +21,7 @@ def net_hesapla(dolu_kg, bos_kg, cuval, ayar):
     if not _sayi_mi(bos_kg) or not bos_kg > 0:
         raise KuralHatasi("Boş tartım 0 kg'dan büyük olmalı.")
     if bos_kg >= dolu_kg:
-        raise KuralHatasi("Boş tartım dolu tartımdan küçük olmalı.")
+        raise KuralHatasi("Boş tartım dolu tartımdan büyük olamaz; boş tartım dolu tartımdan küçük olmalı.")
     if not (isinstance(cuval, int) and not isinstance(cuval, bool) and cuval >= 0):
         raise KuralHatasi("Çuval sayısı 0 ya da pozitif bir tam sayı olmalı.")
     net = r1(dolu_kg - bos_kg - cuval * ayar["dara_cuval"])

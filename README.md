@@ -5,7 +5,7 @@ fıstık alımını yöneten web uygulaması. Yalnızca Python ile çalışır, 
 
 ## Çalıştırma (kendi bilgisayarınızda)
 
-1. Python 3.10 ya da üstünü kurun (python.org). Windows'ta kurulumda **"Add python.exe to PATH"** kutusunu işaretleyin.
+1. Python 3.9 ya da üstünü kurun (python.org). Windows'ta kurulumda **"Add python.exe to PATH"** kutusunu işaretleyin.
 2. **Windows:** `BASLAT_Windows.bat` dosyasına çift tıklayın.
    **Mac:** `BASLAT_Mac.command` dosyasına çift tıklayın (ilk seferde sağ tık → Aç).
 3. Tarayıcıda http://127.0.0.1:8765 açılır. Siyah pencere açık kaldıkça site çalışır.
@@ -15,6 +15,19 @@ sonra telefonda `http://<bilgisayarın-IP-adresi>:8765`.
 
 Baştan başlamak için `fistik_sunucu/fistik.db` dosyasını silin.
 
+### Gerçek kullanım (örnek veri olmadan)
+
+Örnek veri olmadan hiç hesap yoktur. İlk yönetici hesabını bir kez komut satırından açın,
+sonra sunucuyu başlatıp bu hesapla girin; diğer personeli Personel ekranından ekleyin:
+
+```
+cd fistik_sunucu
+python -m fistik --ilk-yonetici      # kullanıcı adı, ad soyad ve parola sorar
+python -m fistik                     # örnek verisiz başlatır
+```
+
+Windows'ta aynı işi `ILK_YONETICIYI_OLUSTUR_Windows.bat` yapar. Etkin bir yönetici varken bu komut ikinci bir yönetici açmaz.
+
 ## Gösterim hesapları (yalnızca `--ornek-veri` ile)
 
 | Rol | Kullanıcı | Parola | Ne yapar |
@@ -23,7 +36,7 @@ Baştan başlamak için `fistik_sunucu/fistik.db` dosyasını silin.
 | Eksper | `eksper` | `Eksper-2026` | Nem ve çıtlak ölçümü, itiraz |
 | Muhasebe | `muhasebe` | `Muhasebe-2026` | Avans talebi, ödeme hazırlama, stok çıkışı |
 | Yönetici | `yonetici` | `Yonetici-2026` | Fiyat ve fiyat düzeltme, kurallar, avans ve ödeme onayı, fiş düzeltme ve iptal |
-| Üretici | `U-001` … `U-004` | `Uretici-2026` | Kendi fişleri, ödemeleri, avansı |
+| Üretici | `U-001` … `U-016` | `Uretici-2026` | Kendi fişleri, ödemeleri, avansı |
 
 Giriş sayfasında bu hesaplara dokununca bilgiler kendiliğinden dolar. Panelin sağ üstündeki
 **+1 saat / +1 gün** düğmeleri gösterim saatini ileri alır (fiyat kilidini göstermek için).
@@ -65,11 +78,16 @@ Oturum çerezi HttpOnly ve SameSite=Strict'tir. Her işlem rol yetkisiyle kontro
 yapan kişinin adıyla, veritabanı tetikleyicileriyle korunan silinemez bir günlüğe yazılır.
 Gösterim parolaları herkese açıktır; gerçek kullanımda `--ornek-veri` kullanmayın.
 
+**Sınırlar:** Sunucu HTTPS değil, düz HTTP konuşur. Varsayılan olarak yalnızca aynı bilgisayardan
+(127.0.0.1) erişilir; `--host 0.0.0.0` ile telefona açıldığında parolalar yerel ağda şifresiz gider.
+Gerçek kurulumda önüne HTTPS sağlayan bir ters vekil (ör. Caddy, nginx) konmalıdır.
+Veritabanı tek dosyadır (`fistik.db`); sunucu kapalıyken bu dosyanın kopyası alınarak yedeklenir.
+
 ## Testler
 
 ```
 pip install pytest
-python hepsini_test_et.py              # 24 birim + 284 kabul testi, gerçek sunucuya karşı
+python hepsini_test_et.py              # 27 birim + 292 kabul testi, gerçek sunucuya karşı
 cd dogrulama_paketi && python mutasyon.py   # 77 bozuk sürüm, 77'si yakalanıyor
 ```
 

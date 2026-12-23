@@ -12,8 +12,8 @@ def avans_kontrol(tutar, acik_hak_edis, acik_avans, ayar):
     tavan = acik_hak_edis * ayar["avans_oran"] // 100 - acik_avans
     if tutar > tavan:
         raise KuralHatasi(
-            f"Avans en fazla {tl(max(tavan, 0))} olabilir "
-            f"(açık hak edişin %{ayar['avans_oran']}'si, verilmiş avans düşülerek).")
+            f"Avans hak edişin %{ayar['avans_oran']}'sini aşamaz: en fazla {tl(max(tavan, 0))} "
+            f"verilebilir (verilmiş avans düşülerek).")
     return tavan
 
 
