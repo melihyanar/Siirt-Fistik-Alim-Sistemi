@@ -1,0 +1,34 @@
+SIIRT FISTIGI ALIM VE URETICI ODEME SISTEMI  -  BMH-405 donem projesi
+=====================================================================
+
+SITEYI ACMAK
+  1. Bilgisayarda Python 3.9 veya ustu kurulu olmali.
+     Yoksa: https://www.python.org/downloads/  ->  kurulumun ilk ekraninda
+     "Add python.exe to PATH" kutusunu isaretleyin.
+  2. BASLAT_Windows.bat dosyasina cift tiklayin.
+  3. Siyah pencere acilir ve tarayicida site kendiliginden acilir
+     (acilmazsa pencerede yazan adresi tarayiciya yazin, genelde
+     http://127.0.0.1:8765).
+  4. Site, siyah pencere acik kaldikca calisir. Kapatmak icin pencereyi kapatin.
+
+  Windows "Kisisel bilgisayariniz korundu" uyarisi verirse:
+  "Ek bilgi" -> "Yine de calistir".
+
+GOSTERIM HESAPLARI (giris ekraninda tiklayinca dolar)
+  Kantarci   kantarci / Kantar-2026
+  Eksper     eksper   / Eksper-2026
+  Muhasebe   muhasebe / Muhasebe-2026
+  Yonetici   yonetici / Yonetici-2026
+  Uretici    U-001 ... U-004 / Uretici-2026
+
+DIGER DOSYALAR
+  TESTLERI_CALISTIR_Windows.bat      Butun testleri ve 77 hatali surum denemesini calistirir
+                                     (ilk seferde pytest kurmak icin internet gerekir).
+  VERITABANINI_SIFIRLA_Windows.bat   Kayitlari siler, ornek verilere doner.
+  Belgeler\                          Spesifikasyon (Hafta 1-8) PDF ve Word, ekran goruntuleri.
+  README.md                          Ayrintili teknik aciklama, kurallar ve API.
+  fistik_sunucu\                     Programin kodu (Python, ek paket gerekmez).
+  dogrulama_paketi\                  Kabul testleri, Gherkin senaryolari, hatali surumler.
+
+NOT: Kural degerleri (A/B/C siniflari, nem, kesinti oranlari) gecicidir ve
+musteri cevaplariyla teyit edilmelidir. Ayrintisi spesifikasyonda ADR-010.
